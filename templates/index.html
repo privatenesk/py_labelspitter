@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Label Station</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+        :root {
+            /* Minimal Dark Theme Palette */
+            --primary: #f5f5f5;
+            --primary-hover: #ffffff;
+            --background-color: #0d0d0d;
+            --card-background-color: #1a1a1a;
+            --secondary: #999;
+            --secondary-hover: #bbb;
+            --contrast: #000000;
+            --border-radius: 6px;
+            --spacing: 1.5rem;
+
+            /* Overrides for Pico */
+            --h1-color: #fff;
+            --h2-color: #ccc;
+            --h3-color: #aaa;
+            --muted-border-color: #444;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: #f0f0f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+        }
+
+        main.container {
+            max-width: 720px;
+            padding-top: 4rem;
+        }
+
+        /* Header / Nav */
+        nav {
+            margin-bottom: 4rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        nav strong.title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.05rem;
+            color: #fff;
+            text-transform: lowercase;
+            /* stylistic choice or keep normal */
+        }
+
+        #settings-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #888;
+            padding: 8px;
+            cursor: pointer;
+            transition: color 0.2s;
+            width: auto;
+            margin: 0;
+        }
+
+        #settings-btn:hover {
+            color: #fff;
+        }
+
+        #settings-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Print Section */
+        section#print-section {
+            margin-bottom: 4rem;
+        }
+
+        textarea {
+            background-color: transparent !important;
+            border: 1px solid #444 !important;
+            color: #fff !important;
+            border-radius: var(--border-radius) !important;
+            padding: 1rem;
+            font-size: 1.1rem;
+            min-height: 120px;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: #888 !important;
+            box-shadow: none !important;
+        }
+
+        /* Subtle Print Button */
+        button.print-btn {
+            background-color: transparent;
+            border: 1px solid #666;
+            color: #ccc;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.5rem 1.5rem;
+            width: auto;
+            border-radius: 50px;
+            /* pill shape */
+            transition: all 0.2s;
+        }
+
+        button.print-btn:hover {
+            border-color: #fff;
+            color: #fff;
+            background-color: #222;
+        }
+
+        button.print-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* History Section */
+        h2 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #888;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .job-item {
+            border-bottom: 1px solid #333;
+            padding: 0.75rem 0;
+        }
+
+        .job-item:last-child {
+            border-bottom: none;
+        }
+
+        details.payload-details>summary {
+            list-style: none;
+            cursor: pointer;
+            display: grid;
+            grid-template-columns: 60px 100px 1fr 20px;
+            align-items: center;
+            gap: 1rem;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+            color: #eee;
+        }
+
+        details.payload-details>summary:hover {
+            opacity: 1;
+            color: #fff;
+        }
+
+        details.payload-details>summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .time-label {
+            font-family: monospace;
+            color: #aaa;
+            font-size: 0.85rem;
+        }
+
+        .status-text {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-success {
+            color: #81c784;
+        }
+
+        .status-error {
+            color: #e57373;
+        }
+
+        .status-pending {
+            color: #ffcc80;
+        }
+
+        .payload-content {
+            margin-top: 1rem;
+            background: #111;
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #ccc;
+            border: 1px solid #333;
+        }
+
+        /* Minimal Inputs in Dialog */
+        dialog article {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        dialog header {
+            border-bottom: 1px solid #333;
+            margin-bottom: 1rem;
+        }
+
+        dialog input[type="text"] {
+            background: #111 !important;
+            border: 1px solid #444 !important;
+            color: #fff !important;
+            height: 2.5rem;
+        }
+
+        dialog label {
+            color: #aaa;
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+
+        dialog footer button {
+            background: #f0f0f0;
+            color: #000;
+            border: none;
+            font-weight: 600;
+        }
+
+        dialog footer button:hover {
+            background: #fff;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .pagination a {
+            color: #888;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .pagination a:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <nav>
+            <strong class="title">Label Station</strong>
+            <button id="settings-btn" title="Settings">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+                </svg>
+            </button>
+        </nav>
+
+        <section id="print-section">
+            <form id="printForm">
+                <textarea id="lines" name="lines" placeholder="Type here..." required rows="5"></textarea>
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <button type="submit" class="print-btn">Print Label</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="history-section">
+            <h2>Recent Jobs</h2>
+            {% if jobs %}
+            <div id="history-list">
+                {% for job in jobs %}
+                <div class="job-item">
+                    <details class="payload-details">
+                        <summary>
+                            <span class="time-label">{{ job.created_at.strftime('%H:%M') }}</span>
+                            <span
+                                class="status-text status-{{ 'success' if job.status == 'SUCCESS' else 'error' if job.status == 'ERROR' else 'pending' }}">
+                                {{ job.status }}
+                            </span>
+                            <span
+                                style="font-size: 0.8rem; color: #555; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+                                {{ job.id }}
+                            </span>
+                            <span style="text-align: right; font-size: 0.8rem;">+</span>
+                        </summary>
+                        <div class="payload-content">
+                            <div style="margin-bottom: 0.5rem; color: #eee;">
+                                {% if job.text_lines %}
+                                {% for line in job.text_lines %}
+                                <div>{{ line }}</div>
+                                {% endfor %}
+                                {% else %}
+                                <em style="color: #666;">Empty Payload</em>
+                                {% endif %}
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid #222;">
+                                <div>
+                                    <div style="color: #666; font-size: 0.75rem;">{{ job.id }}</div>
+                                    <div style="color: #666; font-size: 0.75rem;">{{ job.created_at.strftime('%Y-%m-%d')
+                                        }}</div>
+                                </div>
+                                {% if job.output_path and job.output_path.endswith('.png') %}
+                                <a href="/{{ job.output_path }}" target="_blank"
+                                    style="color: #888; text-decoration: none; font-size: 0.75rem; border: 1px solid #444; padding: 2px 8px; border-radius: 4px;">Image</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </details>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="pagination">
+                {% if page > 1 %}
+                <a href="/?page={{ page - 1 }}&limit={{ limit }}">Previous</a>
+                {% endif %}
+                {% if jobs|length == limit %}
+                <a href="/?page={{ page + 1 }}&limit={{ limit }}">Next</a>
+                {% endif %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 3rem; color: #333;">
+                No print jobs yet.
+            </div>
+            {% endif %}
+        </section>
+
+        <dialog id="settings-dialog">
+            <article>
+                <header>
+                    <a href="#close" aria-label="Close" class="close" onclick="closeSettings()"
+                        style="float: right; margin-top: 0.2rem;"></a>
+                    <strong style="color: #eee;">Printer Settings</strong>
+                </header>
+                <form id="settingsForm">
+                    <label for="printer_identifier">Bluetooth/USB Identifier</label>
+                    <input type="text" id="printer_identifier" name="printer_identifier"
+                        placeholder="usb://0x04f9:0x209b">
+
+                    <label for="printer_model">Printer Model</label>
+                    <input type="text" id="printer_model" name="printer_model" placeholder="QL-800">
+
+                    <div class="grid">
+                        <div>
+                            <label for="label_name">Label Size</label>
+                            <input type="text" id="label_name" name="label_name" placeholder="62">
+                        </div>
+                        <div>
+                            <label for="red_mode">Red Mode</label>
+                            <input type="checkbox" id="red_mode" name="red_mode" role="switch">
+                        </div>
+                    </div>
+
+                    <footer style="margin-top: 2rem; border-top: none; background: transparent; padding: 0;">
+                        <button type="submit">Save Changes</button>
+                    </footer>
+                </form>
+            </article>
+        </dialog>
+    </main>
+
+    <script>
+        const dialog = document.getElementById('settings-dialog');
+        document.getElementById('settings-btn').addEventListener('click', () => {
+            loadSettings();
+            dialog.showModal();
+        });
+        function closeSettings() { dialog.close(); }
+        dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+        document.getElementById('printForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "Sending...";
+            btn.disabled = true;
+
+            const text = document.getElementById('lines').value;
+            const lines = text.split('\n').filter(line => line.trim() !== '');
+
+            if (lines.length === 0) {
+                alert("Please enter text.");
+                btn.innerText = originalText;
+                btn.disabled = false;
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/print/', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lines: lines })
+                });
+
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    const err = await response.json();
+                    alert("Error: " + err.detail);
+                }
+            } catch (error) {
+                alert("Network Error: " + error);
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                if (response.ok) {
+                    const s = await response.json();
+                    document.getElementById('printer_identifier').value = s.printer_identifier;
+                    document.getElementById('printer_model').value = s.printer_model;
+                    document.getElementById('label_name').value = s.label_name;
+                    document.getElementById('red_mode').checked = s.red_mode;
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "Saving...";
+
+            const s = {
+                printer_identifier: document.getElementById('printer_identifier').value,
+                printer_model: document.getElementById('printer_model').value,
+                label_name: document.getElementById('label_name').value,
+                red_mode: document.getElementById('red_mode').checked
+            };
+
+            try {
+                const r = await fetch('/api/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(s)
+                });
+                if (r.ok) dialog.close();
+                else alert("Failed to save.");
+            } catch (e) { alert(e); }
+            finally {
+                btn.innerText = originalText;
+            }
+        });
+    </script>
+</body>
+
+</html>
