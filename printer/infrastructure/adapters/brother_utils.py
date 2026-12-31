@@ -11,6 +11,7 @@ def detect_label():
     Detects the label type in the connected Brother QL-800 printer.
     Returns a dictionary with 'label_name' (str) and 'red' (bool) or None if detection fails.
     """
+    dev = None
     try:
         # 1. Find printer
         dev = usb.core.find(idVendor=VENDOR_ID, idProduct=PRODUCT_ID)
@@ -98,3 +99,10 @@ def detect_label():
     except Exception as e:
         print(f"Error detecting label: {e}")
         return None
+    finally:
+        if dev is not None:
+            try:
+                usb.util.dispose_resources(dev)
+            except Exception:
+                pass
+
